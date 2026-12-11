@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boardFeet, buildCutList, squareMetres } from "./cutlist";
+import { boardFeet, buildCutList, shoppingFromCutList, squareMetres } from "./cutlist";
 import type { Material, Part } from "./domain";
 
 const oak: Material = {
@@ -61,5 +61,16 @@ describe("conversions", () => {
     expect(squareMetres(1_000_000)).toBe(1);
     // 1 board foot = 12" x 12" x 1".
     expect(boardFeet(304.8 * 304.8 * 25.4)).toBeCloseTo(1, 10);
+  });
+});
+
+describe("shoppingFromCutList", () => {
+  it("adds waste and rounds up to 0.05 m²", () => {
+    const list = buildCutList([part({ length: 1000, width: 500, quantity: 1, materialId: "oak" })], [oak]);
+    // 0.5 m² + 20% = 0.6 m²
+    expect(shoppingFromCutList(list)).toEqual([
+      { materialId: "oak", name: "Oak, 20 mm", quantity: 0.6, unit: "m²" },
+    ]);
+    expect(shoppingFromCutList(list, 0.25)[0]!.quantity).toBe(0.65);
   });
 });

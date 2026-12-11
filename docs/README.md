@@ -7,6 +7,7 @@ so docs change in the same pull request as the feature they describe.
 |---|---|
 | [product/](product/) | What we are building and why: vision, feature specs, user decisions |
 | [architecture/](architecture/) | How the system fits together: apps, packages, data model |
+| [operations/](operations/) | Running it: deploys, environments, database migrations |
 | [decisions/](decisions/) | Architecture decision records (ADRs), one file per decision, numbered |
 
 Adding a doc: drop a Markdown file in the right folder and link it from this table

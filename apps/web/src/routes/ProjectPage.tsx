@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { CutListView } from '../components/CutListView'
 import { ErrorText, Field, Select } from '../components/fields'
 import { PartsTable } from '../components/PartsTable'
+import { ProjectPhotos } from '../components/ProjectPhotos'
 import { options, projectStatusLabels } from '../lib/labels'
 import { useItem, useList, useMutations } from '../lib/queries'
 import { useWorkspace } from '../lib/workspace'
@@ -64,6 +65,9 @@ function ProjectView({ project }: { project: Project }) {
 
       <h2>Cut list</h2>
       <CutListView parts={parts.data ?? []} materials={materials.data ?? []} />
+
+      <h2>Photos</h2>
+      <ProjectPhotos project={project} />
 
       <p>
         <button type="button" className="danger" onClick={deleteProject}>

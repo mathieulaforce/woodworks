@@ -1,4 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Blob and fetch are available in browsers, React Native and Node.
+    "lib": ["ES2022", "DOM"]
+  },
   "include": ["src"]
 }

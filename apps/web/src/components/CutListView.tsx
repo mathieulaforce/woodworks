@@ -19,7 +19,7 @@ export function CutListView({ parts, materials }: { parts: Part[]; materials: Ma
             {g.materialName}, {formatLength(g.thickness, unit)} thick
             <span className="muted">
               {' '}
-              · {g.pieces} pieces · {amount(g.areaMm2, g.volumeMm3)}
+              · {g.pieces} {g.pieces === 1 ? 'piece' : 'pieces'} · {amount(g.areaMm2, g.volumeMm3)}
             </span>
           </h3>
           <ul>

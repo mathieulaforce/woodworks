@@ -80,3 +80,24 @@ export function squareMetres(areaMm2: number): number {
 export function boardFeet(volumeMm3: number): number {
   return volumeMm3 / (144 * 25.4 ** 3);
 }
+
+export interface ShoppingSuggestion {
+  materialId?: Id;
+  name: string;
+  /** Square metres to buy, waste included, rounded up to 0.05 m². */
+  quantity: number;
+  unit: "m²";
+}
+
+/**
+ * Turn a cut list into a shopping list: one line per material and thickness,
+ * with `waste` (0.2 = 20%) added for offcuts and defects.
+ */
+export function shoppingFromCutList(list: CutList, waste = 0.2): ShoppingSuggestion[] {
+  return list.groups.map((g) => ({
+    materialId: g.materialId,
+    name: `${g.materialName}, ${Number(g.thickness.toFixed(1))} mm`,
+    quantity: Math.ceil(squareMetres(g.areaMm2) * (1 + waste) * 20 - 1e-9) / 20,
+    unit: "m²",
+  }));
+}

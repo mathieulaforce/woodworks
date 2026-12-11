@@ -106,7 +106,8 @@ export function MaterialsPage() {
                   <td>{m.name}</td>
                   <td>{materialKindLabels[m.kind]}</td>
                   <td>{m.thicknessMm ? formatLength(m.thicknessMm, unit) : '—'}</td>
-                  <td className="stepper">
+                  <td>
+                    <div className="stepper">
                     <button
                       type="button"
                       aria-label={`One less ${m.name}`}
@@ -125,6 +126,7 @@ export function MaterialsPage() {
                     >
                       +
                     </button>
+                    </div>
                   </td>
                   <td>{m.location ?? '—'}</td>
                   <td>

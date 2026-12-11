@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { materialMapper, partMapper } from "./mappers";
+import { availabilityMapper, materialMapper, partMapper } from "./mappers";
 
 describe("mappers", () => {
   it("maps rows to domain objects, dropping nulls and parsing numerics", () => {
@@ -33,5 +33,21 @@ describe("mappers", () => {
       thickness_mm: 18,
       notes: null,
     });
+  });
+});
+
+describe("availability mapper", () => {
+  it("trims Postgres seconds from times", () => {
+    expect(
+      availabilityMapper.fromRow({
+        id: "w",
+        workspace_id: "ws",
+        asset_id: "a",
+        weekday: 2,
+        start_time: "18:00:00",
+        end_time: "21:30:00",
+        location: null,
+      }),
+    ).toEqual({ id: "w", workspaceId: "ws", assetId: "a", weekday: 2, startTime: "18:00", endTime: "21:30" });
   });
 });

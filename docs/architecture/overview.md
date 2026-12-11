@@ -32,7 +32,8 @@ Security only lets members of that workspace read or write it
 (`public.is_member`). A workspace can be one person, a household, a club or a
 school. See [the initial migration](../../supabase/migrations/20261005000000_init.sql).
 
-Key tables: `projects`, `parts`, `drawings` (3D model + `transform_steps`),
+Key tables: `projects`, `parts`, `project_photos` (files in the private
+`photos` bucket under `<workspace_id>/<project_id>/`), `drawings` (3D model + `transform_steps`),
 `materials`, `assets`, `contacts` (registered users or typed-in names),
 `loans`, `availability_windows` (recurring weekly slots) and `bookings`
 (an exclusion constraint prevents double booking a machine).
@@ -51,8 +52,20 @@ Without Supabase keys the web app runs in demo mode on `localStorage`.
 the store). Lengths are typed and shown in the unit picked in the top bar
 (mm, cm or inch fractions) and stored in mm.
 
+## Mobile app
+
+`apps/mobile` uses Expo Router (`src/app/`). Three tabs work on the project
+picked at the top: **Today** (todo list from `tasks`), **Measure** (quick
+`measurements`, typed in mm, cm or inch fractions) and **Shopping**
+(`shopping_items`, with "add wood from the cut list" plus 20% waste).
+`expo-sqlite/localStorage/install` gives React Native a synchronous
+`localStorage`, so the same local store and the Supabase session storage work
+on the phone. Sign-in on mobile uses a 6-digit email code instead of a link;
+the Supabase "Magic Link" email template must include `{{ .Token }}`.
+
 ## Hosting
 
-- Web: Cloudflare Pages (free tier allows commercial use).
+- Web: Cloudflare Pages (free tier allows commercial use), deployed by
+  GitHub Actions. See [deploying](../operations/deploy.md).
 - Backend: Supabase, EU region (free tier to start).
 - Mobile: Expo EAS builds; App Store and Play Store accounts needed to publish.

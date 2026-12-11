@@ -33,6 +33,52 @@ export interface Part {
   materialId?: Id;
 }
 
+/** A build step on the project's todo list. */
+export interface Task {
+  id: Id;
+  workspaceId: Id;
+  projectId: Id;
+  title: string;
+  done: boolean;
+  /** Sort order, lowest first. */
+  position: number;
+  /** The machine this step needs. */
+  assetId?: Id;
+}
+
+/** A quick measurement taken in the shop, e.g. "Opening width". */
+export interface Measurement {
+  id: Id;
+  workspaceId: Id;
+  projectId: Id;
+  label: string;
+  /** Millimetres. */
+  value: number;
+  createdAt: string;
+}
+
+export interface ShoppingItem {
+  id: Id;
+  workspaceId: Id;
+  /** Unset for general shop supplies. */
+  projectId?: Id;
+  materialId?: Id;
+  name: string;
+  quantity: number;
+  unit: string;
+  bought: boolean;
+}
+
+/** A progress photo. The image itself lives in file storage at `storagePath`. */
+export interface ProjectPhoto {
+  id: Id;
+  workspaceId: Id;
+  projectId: Id;
+  storagePath: string;
+  caption?: string;
+  takenAt: string;
+}
+
 export type MaterialKind = "board" | "sheet" | "hardware" | "finish" | "other";
 
 /** Stock on hand: lumber, sheet goods, hardware, finishes. */
@@ -97,9 +143,11 @@ export interface Loan {
 /** When a machine can be used, e.g. the school CNC on Tuesdays 18:00 to 21:00. */
 export interface AvailabilityWindow {
   id: Id;
+  workspaceId: Id;
   assetId: Id;
   /** 0 = Sunday ... 6 = Saturday. */
   weekday: number;
+  /** Local time, "HH:MM". */
   startTime: string;
   endTime: string;
   location?: string;
