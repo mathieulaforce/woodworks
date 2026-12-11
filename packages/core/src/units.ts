@@ -32,3 +32,24 @@ export function formatLength(mm: number, unit: LengthUnit, denominator = 16): st
   if (num === 0) return `${sign}${whole}"`;
   return whole === 0 ? `${sign}${num}/${den}"` : `${sign}${whole} ${num}/${den}"`;
 }
+
+/**
+ * Parse what a woodworker types into millimetres: "720", "72.5", "72,5" or,
+ * for inches, fractions like "1 1/2" or "3/4". Returns undefined if unreadable.
+ */
+export function parseLength(input: string, unit: LengthUnit): number | undefined {
+  const text = input.trim().replace(",", ".").replace(/["”]$/, "").trim();
+  if (text === "") return undefined;
+  const match = /^(?:(\d+(?:\.\d+)?)\s+)?(?:(\d+)\/(\d+)|(\d+(?:\.\d+)?))$/.exec(text);
+  if (!match) return undefined;
+  const [, whole, num, den, plain] = match;
+  let value: number;
+  if (plain !== undefined) {
+    if (whole !== undefined) return undefined;
+    value = Number(plain);
+  } else {
+    if (Number(den) === 0) return undefined;
+    value = Number(whole ?? 0) + Number(num) / Number(den);
+  }
+  return toMm(value, unit);
+}

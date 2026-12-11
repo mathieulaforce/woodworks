@@ -5,6 +5,11 @@
 export type Id = string;
 export type IsoDate = string;
 
+export interface Workspace {
+  id: Id;
+  name: string;
+}
+
 export type ProjectStatus = "idea" | "designing" | "building" | "finishing" | "done" | "on_hold";
 
 export interface Project {
@@ -17,6 +22,7 @@ export interface Project {
 
 export interface Part {
   id: Id;
+  workspaceId: Id;
   projectId: Id;
   name: string;
   /** Millimetres. */
@@ -27,14 +33,39 @@ export interface Part {
   materialId?: Id;
 }
 
-export type AssetKind = "machine" | "hand_tool" | "power_tool" | "jig";
+export type MaterialKind = "board" | "sheet" | "hardware" | "finish" | "other";
 
+/** Stock on hand: lumber, sheet goods, hardware, finishes. */
+export interface Material {
+  id: Id;
+  workspaceId: Id;
+  kind: MaterialKind;
+  name: string;
+  /** Quantity on hand, counted in `unit` (pcs, m, m2, l...). */
+  quantity: number;
+  unit: string;
+  /** Millimetres, for boards and sheets. */
+  thicknessMm?: number;
+  /** Cost per `unit`, in the workspace currency. */
+  unitCost?: number;
+  location?: string;
+  notes?: string;
+}
+
+export type AssetKind = "machine" | "hand_tool" | "power_tool" | "jig";
+export type AssetCondition = "good" | "needs_maintenance" | "broken";
+
+/** A machine, tool or jig the workspace owns. */
 export interface Asset {
   id: Id;
   workspaceId: Id;
   kind: AssetKind;
   name: string;
+  brand?: string;
+  model?: string;
+  condition: AssetCondition;
   location?: string;
+  notes?: string;
 }
 
 /**
