@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { Asset, Id, Material, Part, Project } from '@woodworks/core'
+import type { Asset, AvailabilityWindow, Contact, Id, Loan, Material, Part, Project } from '@woodworks/core'
 import type { Collection, NewRecord, RecordPatch } from '@woodworks/data'
 import { store } from './backend'
 
@@ -8,6 +8,9 @@ interface Items {
   parts: Part
   materials: Material
   assets: Asset
+  contacts: Contact
+  loans: Loan
+  availability: AvailabilityWindow
 }
 type CollectionName = keyof Items
 type Item<C extends CollectionName> = Items[C]

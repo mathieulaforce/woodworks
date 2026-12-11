@@ -27,6 +27,7 @@ function Shell() {
           </Link>
           <Link to="/materials">Materials</Link>
           <Link to="/machines">Machines</Link>
+          <Link to="/lending">Lending</Link>
         </nav>
         <div className="topbar-end">
           <Select name="unit" value={unit} options={units} onChange={setUnit} />

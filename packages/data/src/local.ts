@@ -1,5 +1,8 @@
 import type {
   Asset,
+  AvailabilityWindow,
+  Contact,
+  Loan,
   Id,
   Material,
   Measurement,
@@ -85,8 +88,9 @@ function localCollection<T extends { id: Id }>(
       return item;
     },
     async remove(id) {
-      write(read().filter((i) => i.id !== id));
+      // Cascade (or refuse, by throwing) before the record itself goes.
       await onRemove?.(id);
+      write(read().filter((i) => i.id !== id));
     },
   };
 }
@@ -154,6 +158,13 @@ export function createLocalStore(storage: KeyValueStorage, prefix = "woodworks")
   const key = (name: string) => `${prefix}:${name}`;
   const parts = localCollection<Part>(storage, key("parts"));
   const shopping = localCollection<ShoppingItem>(storage, key("shopping"));
+  const loans = localCollection<Loan>(storage, key("loans"), undefined, "startsOn");
+  const availability = localCollection<AvailabilityWindow>(
+    storage,
+    key("availability"),
+    undefined,
+    "weekday",
+  );
   const materials = localCollection<Material>(storage, key("materials"), async (id) => {
     for (const p of await parts.list({ materialId: id })) {
       await parts.update(p.id, { materialId: undefined });
@@ -187,7 +198,17 @@ export function createLocalStore(storage: KeyValueStorage, prefix = "woodworks")
     materials,
     assets: localCollection<Asset>(storage, key("assets"), async (id) => {
       for (const t of await tasks.list({ assetId: id })) await tasks.update(t.id, { assetId: undefined });
+      for (const w of await availability.list({ assetId: id })) await availability.remove(w.id);
+      for (const l of await loans.list({ assetId: id })) await loans.update(l.id, { assetId: undefined });
     }),
+    contacts: localCollection<Contact>(storage, key("contacts"), async (id) => {
+      // The database refuses to delete a contact with loans (on delete restrict).
+      if ((await loans.list({ contactId: id })).length > 0) {
+        throw new Error("This person still has loans; remove those first");
+      }
+    }),
+    loans,
+    availability,
     tasks,
     measurements,
     shopping,

@@ -1,5 +1,8 @@
 import type {
   Asset,
+  AvailabilityWindow,
+  Contact,
+  Loan,
   Id,
   Material,
   Measurement,
@@ -63,5 +66,11 @@ export interface WoodworksStore {
   /** Sorted oldest first. */
   measurements: Collection<Measurement>;
   shopping: Collection<ShoppingItem>;
+  /** People you lend to or borrow from. */
+  contacts: Collection<Contact>;
+  /** Sorted by start date. */
+  loans: Collection<Loan>;
+  /** Weekly windows when a machine can be used. Sorted by weekday. */
+  availability: Collection<AvailabilityWindow>;
   photos: PhotoStore;
 }

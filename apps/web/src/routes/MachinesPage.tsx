@@ -1,4 +1,5 @@
-import type { AssetKind } from '@woodworks/core'
+import { localDate, type AssetKind } from '@woodworks/core'
+import { Availability } from '../components/Availability'
 import { useState, type FormEvent } from 'react'
 import { ErrorText, Field, Select } from '../components/fields'
 import { assetConditionLabels, assetKindLabels, options } from '../lib/labels'
@@ -8,6 +9,11 @@ import { useWorkspace } from '../lib/workspace'
 export function MachinesPage() {
   const { workspace } = useWorkspace()
   const assets = useList('assets', { workspaceId: workspace.id })
+  const loans = useList('loans', { workspaceId: workspace.id, direction: 'lent_out', status: 'active' })
+  const contacts = useList('contacts', { workspaceId: workspace.id })
+  const contactName = new Map((contacts.data ?? []).map((c) => [c.id, c.name]))
+  const lentOut = new Map((loans.data ?? []).filter((l) => l.assetId).map((l) => [l.assetId!, l]))
+  const today = localDate(new Date())
   const { create, update, remove } = useMutations('assets')
   const [kind, setKind] = useState<AssetKind>('machine')
   const [name, setName] = useState('')
@@ -69,6 +75,17 @@ export function MachinesPage() {
                   <strong>{a.name}</strong>
                   {a.brand && <span className="muted">{a.brand}</span>}
                   {a.location && <span className="muted">📍 {a.location}</span>}
+                  {lentOut.has(a.id) && (() => {
+                    const loan = lentOut.get(a.id)!
+                    const late = loan.dueOn && loan.dueOn < today
+                    return (
+                      <span className={`badge ${late ? 'late' : ''}`}>
+                        Lent to {contactName.get(loan.contactId) ?? 'someone'}
+                        {loan.dueOn && ` until ${loan.dueOn}`}
+                      </span>
+                    )
+                  })()}
+                  <Availability asset={a} />
                   <div className="card-actions">
                     <Select
                       name={`condition-${a.id}`}

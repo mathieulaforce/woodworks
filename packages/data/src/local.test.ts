@@ -98,3 +98,29 @@ describe("shop lists", () => {
     expect(await store.measurements.list({ projectId })).toEqual([]);
   });
 });
+
+describe("lending and availability", () => {
+  it("refuses to delete a contact with loans, and cleans up after a machine", async () => {
+    const { store, ws } = await setup();
+    const saw = await store.assets.create({ workspaceId: ws.id, kind: "power_tool", name: "Track saw", condition: "good" });
+    const jan = await store.contacts.create({ workspaceId: ws.id, name: "Jan" });
+    const loan = await store.loans.create({
+      workspaceId: ws.id,
+      assetId: saw.id,
+      assetName: saw.name,
+      contactId: jan.id,
+      direction: "lent_out",
+      status: "active",
+      startsOn: "2026-12-01",
+    });
+    await store.availability.create({ workspaceId: ws.id, assetId: saw.id, weekday: 2, startTime: "18:00", endTime: "21:00" });
+
+    await expect(store.contacts.remove(jan.id)).rejects.toThrow(/loans/);
+    expect(await store.contacts.get(jan.id)).toBeDefined();
+
+    await store.assets.remove(saw.id);
+    expect(await store.availability.list({ assetId: saw.id })).toEqual([]);
+    expect(await store.loans.get(loan.id)).toMatchObject({ assetName: "Track saw" });
+    expect((await store.loans.get(loan.id))?.assetId).toBeUndefined();
+  });
+});

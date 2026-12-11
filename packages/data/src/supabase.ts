@@ -2,6 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Id, Workspace } from "@woodworks/core";
 import {
   assetMapper,
+  availabilityMapper,
+  contactMapper,
+  loanMapper,
   materialMapper,
   measurementMapper,
   partMapper,
@@ -133,6 +136,9 @@ export function createSupabaseStore(client: SupabaseClient): WoodworksStore {
     tasks: supabaseCollection(client, taskMapper),
     measurements: supabaseCollection(client, measurementMapper),
     shopping: supabaseCollection(client, shoppingItemMapper),
+    contacts: supabaseCollection(client, contactMapper),
+    loans: supabaseCollection(client, loanMapper),
+    availability: supabaseCollection(client, availabilityMapper),
     photos: supabasePhotos(client),
   };
 }

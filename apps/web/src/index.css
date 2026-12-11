@@ -396,3 +396,37 @@ th {
   align-items: center;
   font-size: 0.85rem;
 }
+
+.badge.late {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.availability {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  border-top: 1px dashed var(--border);
+  padding-top: 0.4rem;
+}
+
+.availability ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.availability .link {
+  align-self: flex-start;
+}
+
+.availability-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.availability-form button {
+  padding: 0.2rem 0.6rem;
+}

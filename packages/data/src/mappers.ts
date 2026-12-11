@@ -1,5 +1,8 @@
 import type {
   Asset,
+  AvailabilityWindow,
+  Contact,
+  Loan,
   Material,
   Measurement,
   Part,
@@ -33,6 +36,7 @@ function makeMapper<T>(
   columns: Columns<T>,
   numeric: readonly (keyof T)[] = [],
   orderBy = "name" as keyof T & string,
+  parse: Partial<Record<keyof T, (value: unknown) => unknown>> = {},
 ): Mapper<T> {
   const entries = Object.entries(columns) as [keyof T & string, string][];
   return {
@@ -44,6 +48,7 @@ function makeMapper<T>(
         let value = opt(row[column]);
         // Postgres numeric comes back as a string from some drivers.
         if (value !== undefined && numeric.includes(field)) value = Number(value);
+        if (value !== undefined && parse[field]) value = parse[field](value);
         if (value !== undefined) out[field] = value;
       }
       return out as T;
@@ -171,4 +176,47 @@ export const shoppingItemMapper = makeMapper<ShoppingItem>(
     bought: "bought",
   },
   ["quantity"],
+);
+
+export const contactMapper = makeMapper<Contact>("contacts", {
+  id: "id",
+  workspaceId: "workspace_id",
+  name: "name",
+  userId: "user_id",
+});
+
+export const loanMapper = makeMapper<Loan>(
+  "loans",
+  {
+    id: "id",
+    workspaceId: "workspace_id",
+    assetName: "asset_name",
+    assetId: "asset_id",
+    contactId: "contact_id",
+    direction: "direction",
+    status: "status",
+    startsOn: "starts_on",
+    dueOn: "due_on",
+  },
+  [],
+  "startsOn",
+);
+
+// Postgres `time` comes back as "18:00:00"; the app uses "18:00".
+const hhmm = (v: unknown) => String(v).slice(0, 5);
+
+export const availabilityMapper = makeMapper<AvailabilityWindow>(
+  "availability_windows",
+  {
+    id: "id",
+    workspaceId: "workspace_id",
+    assetId: "asset_id",
+    weekday: "weekday",
+    startTime: "start_time",
+    endTime: "end_time",
+    location: "location",
+  },
+  ["weekday"],
+  "weekday",
+  { startTime: hhmm, endTime: hhmm },
 );

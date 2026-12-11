@@ -143,9 +143,11 @@ export interface Loan {
 /** When a machine can be used, e.g. the school CNC on Tuesdays 18:00 to 21:00. */
 export interface AvailabilityWindow {
   id: Id;
+  workspaceId: Id;
   assetId: Id;
   /** 0 = Sunday ... 6 = Saturday. */
   weekday: number;
+  /** Local time, "HH:MM". */
   startTime: string;
   endTime: string;
   location?: string;
