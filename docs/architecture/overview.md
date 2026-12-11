@@ -2,8 +2,9 @@
 
 ```
 apps/web     React + Vite, PWA        ─┐
-apps/mobile  Expo (React Native)      ─┤── packages/core      domain types, units
+apps/mobile  Expo (React Native)      ─┤── packages/core      domain types, units, cut list
                                        ├── packages/geometry  3D transform stack
+                                       ├── packages/data      store: Supabase or local (demo)
                                        └── Supabase: Auth, Postgres (RLS), Storage
 supabase/    database migrations
 docs/        product, architecture, decisions
@@ -35,6 +36,20 @@ Key tables: `projects`, `parts`, `drawings` (3D model + `transform_steps`),
 `materials`, `assets`, `contacts` (registered users or typed-in names),
 `loans`, `availability_windows` (recurring weekly slots) and `bookings`
 (an exclusion constraint prevents double booking a machine).
+
+## Data access
+
+Apps go through `WoodworksStore` from `@woodworks/data`, never through
+Supabase directly ([ADR 0003](../decisions/0003-data-store-and-demo-mode.md)).
+Without Supabase keys the web app runs in demo mode on `localStorage`.
+
+## Web app
+
+`apps/web/src`: `router.tsx` (TanStack Router, code-based routes),
+`components/Shell.tsx` (auth gate, workspace, navigation, unit switch),
+`routes/` (one file per page), `lib/queries.ts` (TanStack Query hooks over
+the store). Lengths are typed and shown in the unit picked in the top bar
+(mm, cm or inch fractions) and stored in mm.
 
 ## Hosting
 

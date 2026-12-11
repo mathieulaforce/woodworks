@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLength, fromMm, toMm } from "./units";
+import { formatLength, fromMm, parseLength, toMm } from "./units";
 
 describe("units", () => {
   it("converts to and from millimetres", () => {
@@ -18,5 +18,24 @@ describe("units", () => {
     expect(formatLength(19.05, "in")).toBe('3/4"');
     expect(formatLength(41.275, "in")).toBe('1 5/8"');
     expect(formatLength(-12.7, "in")).toBe('-1/2"');
+  });
+});
+
+describe("parseLength", () => {
+  it("reads metric numbers with either decimal separator", () => {
+    expect(parseLength("720", "mm")).toBe(720);
+    expect(parseLength("72,5", "cm")).toBe(725);
+  });
+
+  it("reads inch fractions", () => {
+    expect(parseLength('1 1/2"', "in")).toBeCloseTo(38.1);
+    expect(parseLength("3/4", "in")).toBeCloseTo(19.05);
+  });
+
+  it("rejects nonsense", () => {
+    expect(parseLength("", "mm")).toBeUndefined();
+    expect(parseLength("abc", "mm")).toBeUndefined();
+    expect(parseLength("1/0", "in")).toBeUndefined();
+    expect(parseLength("1 2", "mm")).toBeUndefined();
   });
 });
