@@ -52,6 +52,17 @@ Without Supabase keys the web app runs in demo mode on `localStorage`.
 the store). Lengths are typed and shown in the unit picked in the top bar
 (mm, cm or inch fractions) and stored in mm.
 
+## Mobile app
+
+`apps/mobile` uses Expo Router (`src/app/`). Three tabs work on the project
+picked at the top: **Today** (todo list from `tasks`), **Measure** (quick
+`measurements`, typed in mm, cm or inch fractions) and **Shopping**
+(`shopping_items`, with "add wood from the cut list" plus 20% waste).
+`expo-sqlite/localStorage/install` gives React Native a synchronous
+`localStorage`, so the same local store and the Supabase session storage work
+on the phone. Sign-in on mobile uses a 6-digit email code instead of a link;
+the Supabase "Magic Link" email template must include `{{ .Token }}`.
+
 ## Hosting
 
 - Web: Cloudflare Pages (free tier allows commercial use), deployed by

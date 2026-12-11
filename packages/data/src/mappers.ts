@@ -1,4 +1,13 @@
-import type { Asset, Material, Part, Project, ProjectPhoto } from "@woodworks/core";
+import type {
+  Asset,
+  Material,
+  Measurement,
+  Part,
+  Project,
+  ProjectPhoto,
+  ShoppingItem,
+  Task,
+} from "@woodworks/core";
 
 /**
  * Translates between domain objects (camelCase, optional fields) and database
@@ -6,6 +15,8 @@ import type { Asset, Material, Part, Project, ProjectPhoto } from "@woodworks/co
  */
 export interface Mapper<T> {
   table: string;
+  /** Column that lists are sorted by, ascending. */
+  orderColumn: string;
   fromRow(row: Record<string, unknown>): T;
   /** Converts a full or partial domain object to columns; undefined fields are skipped. */
   toRow(value: Partial<T>): Record<string, unknown>;
@@ -21,10 +32,12 @@ function makeMapper<T>(
   table: string,
   columns: Columns<T>,
   numeric: readonly (keyof T)[] = [],
+  orderBy = "name" as keyof T & string,
 ): Mapper<T> {
   const entries = Object.entries(columns) as [keyof T & string, string][];
   return {
     table,
+    orderColumn: columns[orderBy],
     fromRow(row) {
       const out: Record<string, unknown> = {};
       for (const [field, column] of entries) {
@@ -102,11 +115,60 @@ export const assetMapper = makeMapper<Asset>("assets", {
   notes: "notes",
 });
 
-export const photoMapper = makeMapper<ProjectPhoto>("project_photos", {
-  id: "id",
-  workspaceId: "workspace_id",
-  projectId: "project_id",
-  storagePath: "storage_path",
-  caption: "caption",
-  takenAt: "taken_at",
-});
+export const photoMapper = makeMapper<ProjectPhoto>(
+  "project_photos",
+  {
+    id: "id",
+    workspaceId: "workspace_id",
+    projectId: "project_id",
+    storagePath: "storage_path",
+    caption: "caption",
+    takenAt: "taken_at",
+  },
+  [],
+  "takenAt",
+);
+
+export const taskMapper = makeMapper<Task>(
+  "tasks",
+  {
+    id: "id",
+    workspaceId: "workspace_id",
+    projectId: "project_id",
+    title: "title",
+    done: "done",
+    position: "position",
+    assetId: "asset_id",
+  },
+  [],
+  "position",
+);
+
+export const measurementMapper = makeMapper<Measurement>(
+  "measurements",
+  {
+    id: "id",
+    workspaceId: "workspace_id",
+    projectId: "project_id",
+    label: "label",
+    value: "value_mm",
+    createdAt: "created_at",
+  },
+  ["value"],
+  "createdAt",
+);
+
+export const shoppingItemMapper = makeMapper<ShoppingItem>(
+  "shopping_items",
+  {
+    id: "id",
+    workspaceId: "workspace_id",
+    projectId: "project_id",
+    materialId: "material_id",
+    name: "name",
+    quantity: "quantity",
+    unit: "unit",
+    bought: "bought",
+  },
+  ["quantity"],
+);

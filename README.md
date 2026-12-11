@@ -4,7 +4,7 @@ Design, plan and build woodworking and furniture projects. For hobbyists who
 want to take it to the next level.
 
 - **Web** (`apps/web`): preparation, design, detailed status, photos. Installable on a phone.
-- **Mobile** (`apps/mobile`, Expo): in the shop. Measurements, todo list, shopping list.
+- **Mobile** (`apps/mobile`, Expo): in the shop. Todo list, quick measurements, shopping list.
 
 ## Getting started
 
@@ -25,6 +25,9 @@ browser. To use a real backend:
    Cloudflare Pages URL) to the redirect URLs.
 3. Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in the project
    URL and publishable key. Sign in with the emailed link.
+4. For the mobile app, copy `apps/mobile/.env.example` to `apps/mobile/.env.local`
+   with the same values, and add `{{ .Token }}` to the Magic Link email template
+   (Authentication > Emails) so the email contains a code the app can use.
 
 Checks, run from the root for every app and package:
 

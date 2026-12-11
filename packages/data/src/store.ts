@@ -1,4 +1,15 @@
-import type { Asset, Id, Material, Part, Project, ProjectPhoto, Workspace } from "@woodworks/core";
+import type {
+  Asset,
+  Id,
+  Material,
+  Measurement,
+  Part,
+  Project,
+  ProjectPhoto,
+  ShoppingItem,
+  Task,
+  Workspace,
+} from "@woodworks/core";
 
 /** Fields the store fills in itself. */
 export type NewRecord<T extends { id: Id }> = Omit<T, "id">;
@@ -47,5 +58,10 @@ export interface WoodworksStore {
   parts: Collection<Part>;
   materials: Collection<Material>;
   assets: Collection<Asset>;
+  /** Sorted by position. */
+  tasks: Collection<Task>;
+  /** Sorted oldest first. */
+  measurements: Collection<Measurement>;
+  shopping: Collection<ShoppingItem>;
   photos: PhotoStore;
 }

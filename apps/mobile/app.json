@@ -21,6 +21,10 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "scheme": "woodworks"
+    "scheme": "woodworks",
+    "plugins": [
+      "expo-router",
+      "expo-sqlite"
+    ]
   }
 }

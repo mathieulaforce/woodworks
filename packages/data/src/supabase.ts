@@ -3,9 +3,12 @@ import type { Id, Workspace } from "@woodworks/core";
 import {
   assetMapper,
   materialMapper,
+  measurementMapper,
   partMapper,
   photoMapper,
   projectMapper,
+  shoppingItemMapper,
+  taskMapper,
   type Mapper,
 } from "./mappers";
 import type { Collection, PhotoStore, WoodworksStore } from "./store";
@@ -26,7 +29,7 @@ function supabaseCollection<T extends { id: Id }>(
       for (const [column, value] of Object.entries(mapper.toRow(where))) {
         query = value === null ? query.is(column, null) : query.eq(column, value);
       }
-      const rows = check(await query.order("name"));
+      const rows = check(await query.order(mapper.orderColumn));
       return (rows ?? []).map((r) => mapper.fromRow(r));
     },
     async get(id) {
@@ -127,6 +130,9 @@ export function createSupabaseStore(client: SupabaseClient): WoodworksStore {
     parts: supabaseCollection(client, partMapper),
     materials: supabaseCollection(client, materialMapper),
     assets: supabaseCollection(client, assetMapper),
+    tasks: supabaseCollection(client, taskMapper),
+    measurements: supabaseCollection(client, measurementMapper),
+    shopping: supabaseCollection(client, shoppingItemMapper),
     photos: supabasePhotos(client),
   };
 }

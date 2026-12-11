@@ -78,3 +78,23 @@ describe("local photos", () => {
     expect(await store.photos.list(project.id)).toEqual([]);
   });
 });
+
+describe("shop lists", () => {
+  it("keeps tasks in position order and measurements oldest first", async () => {
+    const { store, ws } = await setup();
+    const projectId = (await store.projects.create({ workspaceId: ws.id, name: "Stool", status: "building" })).id;
+    const base = { workspaceId: ws.id, projectId, done: false };
+    await store.tasks.create({ ...base, title: "Sand", position: 2 });
+    await store.tasks.create({ ...base, title: "Cut legs", position: 0 });
+    await store.tasks.create({ ...base, title: "Glue up", position: 1 });
+    expect((await store.tasks.list({ projectId })).map((t) => t.title)).toEqual(["Cut legs", "Glue up", "Sand"]);
+
+    await store.measurements.create({ workspaceId: ws.id, projectId, label: "B", value: 2, createdAt: "2026-12-11T10:00:00Z" });
+    await store.measurements.create({ workspaceId: ws.id, projectId, label: "A", value: 1, createdAt: "2026-12-11T09:00:00Z" });
+    expect((await store.measurements.list({ projectId })).map((m) => m.label)).toEqual(["A", "B"]);
+
+    await store.projects.remove(projectId);
+    expect(await store.tasks.list({ projectId })).toEqual([]);
+    expect(await store.measurements.list({ projectId })).toEqual([]);
+  });
+});

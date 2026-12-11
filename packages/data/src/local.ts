@@ -1,4 +1,15 @@
-import type { Asset, Id, Material, Part, Project, ProjectPhoto, Workspace } from "@woodworks/core";
+import type {
+  Asset,
+  Id,
+  Material,
+  Measurement,
+  Part,
+  Project,
+  ProjectPhoto,
+  ShoppingItem,
+  Task,
+  Workspace,
+} from "@woodworks/core";
 import type { Collection, PhotoStore, WoodworksStore } from "./store";
 
 /** The subset of `localStorage` the local store needs; React Native can pass an adapter. */
@@ -27,16 +38,20 @@ function newId(): Id {
   });
 }
 
-function byName<T>(a: T, b: T): number {
-  const an = (a as { name?: string }).name ?? "";
-  const bn = (b as { name?: string }).name ?? "";
-  return an.localeCompare(bn);
+function compareBy<T>(field: string) {
+  return (a: T, b: T): number => {
+    const av = (a as Record<string, unknown>)[field];
+    const bv = (b as Record<string, unknown>)[field];
+    if (typeof av === "number" && typeof bv === "number") return av - bv;
+    return String(av ?? "").localeCompare(String(bv ?? ""));
+  };
 }
 
 function localCollection<T extends { id: Id }>(
   storage: KeyValueStorage,
   key: string,
   onRemove?: (id: Id) => Promise<void>,
+  orderBy = "name",
 ): Collection<T> {
   const read = (): T[] => JSON.parse(storage.getItem(key) ?? "[]") as T[];
   const write = (items: T[]) => storage.setItem(key, JSON.stringify(items));
@@ -50,7 +65,7 @@ function localCollection<T extends { id: Id }>(
         .filter((item) =>
           filters.every(([k, v]) => (item as Record<string, unknown>)[k] === v),
         )
-        .sort(byName);
+        .sort(compareBy<T>(orderBy));
     },
     async get(id) {
       return read().find((i) => i.id === id);
@@ -138,14 +153,27 @@ function localPhotos(storage: KeyValueStorage, key: (name: string) => string): P
 export function createLocalStore(storage: KeyValueStorage, prefix = "woodworks"): WoodworksStore {
   const key = (name: string) => `${prefix}:${name}`;
   const parts = localCollection<Part>(storage, key("parts"));
+  const shopping = localCollection<ShoppingItem>(storage, key("shopping"));
   const materials = localCollection<Material>(storage, key("materials"), async (id) => {
     for (const p of await parts.list({ materialId: id })) {
       await parts.update(p.id, { materialId: undefined });
     }
+    for (const s of await shopping.list({ materialId: id })) {
+      await shopping.update(s.id, { materialId: undefined });
+    }
   });
   const photos = localPhotos(storage, key);
+  const tasks = localCollection<Task>(storage, key("tasks"), undefined, "position");
+  const measurements = localCollection<Measurement>(
+    storage,
+    key("measurements"),
+    undefined,
+    "createdAt",
+  );
   const projects = localCollection<Project>(storage, key("projects"), async (id) => {
-    for (const p of await parts.list({ projectId: id })) await parts.remove(p.id);
+    for (const c of [parts, tasks, measurements, shopping] as Collection<{ id: Id }>[]) {
+      for (const item of await c.list({ projectId: id } as never)) await c.remove(item.id);
+    }
     await photos.removeForProject(id);
   });
   const workspaces = localCollection<Workspace>(storage, key("workspaces"));
@@ -157,7 +185,12 @@ export function createLocalStore(storage: KeyValueStorage, prefix = "woodworks")
     projects,
     parts,
     materials,
-    assets: localCollection<Asset>(storage, key("assets")),
+    assets: localCollection<Asset>(storage, key("assets"), async (id) => {
+      for (const t of await tasks.list({ assetId: id })) await tasks.update(t.id, { assetId: undefined });
+    }),
+    tasks,
+    measurements,
+    shopping,
     photos: { list: photos.list, upload: photos.upload, remove: photos.remove },
   };
 }
