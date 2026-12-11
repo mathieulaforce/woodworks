@@ -54,7 +54,7 @@ export function PartsTable({
   return (
     <form onSubmit={add}>
       <div className="table-wrap">
-        <table>
+        <table className="stack-on-phone">
           <thead>
             <tr>
               <th>Part</th>
@@ -70,11 +70,11 @@ export function PartsTable({
             {parts.map((p) => (
               <tr key={p.id}>
                 <td>{p.name}</td>
-                <td>{p.quantity}</td>
-                <td>{formatLength(p.length, unit)}</td>
-                <td>{formatLength(p.width, unit)}</td>
-                <td>{formatLength(p.thickness, unit)}</td>
-                <td>{(p.materialId && materialName.get(p.materialId)) || '—'}</td>
+                <td data-label="Qty">{p.quantity}</td>
+                <td data-label="Length">{formatLength(p.length, unit)}</td>
+                <td data-label="Width">{formatLength(p.width, unit)}</td>
+                <td data-label="Thickness">{formatLength(p.thickness, unit)}</td>
+                <td data-label="Material">{(p.materialId && materialName.get(p.materialId)) || '—'}</td>
                 <td>
                   <button type="button" className="link" onClick={() => remove.mutate(p.id)} aria-label={`Remove ${p.name}`}>
                     Remove
@@ -87,16 +87,16 @@ export function PartsTable({
                 <input aria-label="Part name" value={draft.name} onChange={set('name')} placeholder="Leg" />
               </td>
               <td>
-                <input aria-label="Quantity" inputMode="numeric" value={draft.quantity} onChange={set('quantity')} size={3} />
+                <input aria-label="Quantity" placeholder="Qty" inputMode="numeric" value={draft.quantity} onChange={set('quantity')} size={3} />
               </td>
               <td>
-                <input aria-label="Length" inputMode="decimal" value={draft.length} onChange={set('length')} size={6} />
+                <input aria-label="Length" placeholder="Length" inputMode="decimal" value={draft.length} onChange={set('length')} size={6} />
               </td>
               <td>
-                <input aria-label="Width" inputMode="decimal" value={draft.width} onChange={set('width')} size={6} />
+                <input aria-label="Width" placeholder="Width" inputMode="decimal" value={draft.width} onChange={set('width')} size={6} />
               </td>
               <td>
-                <input aria-label="Thickness" inputMode="decimal" value={draft.thickness} onChange={set('thickness')} size={6} />
+                <input aria-label="Thickness" placeholder="Thickness" inputMode="decimal" value={draft.thickness} onChange={set('thickness')} size={6} />
               </td>
               <td>
                 <select aria-label="Material" value={draft.materialId} onChange={set('materialId')}>

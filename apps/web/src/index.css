@@ -332,3 +332,67 @@ th {
   margin: 0;
   padding-left: 1.25rem;
 }
+
+/* On a phone, a wide table becomes one card per row with labelled cells. */
+@media (max-width: 640px) {
+  table.stack-on-phone thead {
+    display: none;
+  }
+
+  table.stack-on-phone tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.25rem 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  table.stack-on-phone td {
+    border: 0;
+    padding: 0;
+    white-space: normal;
+  }
+
+  table.stack-on-phone td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  table.stack-on-phone td:first-child {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+
+  table.stack-on-phone .add-row td:first-child {
+    font-weight: normal;
+  }
+}
+
+.inline-form > input:not([type='file']) {
+  flex: 1 1 16rem;
+}
+
+.photos {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+
+.photos img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+.photo-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+}

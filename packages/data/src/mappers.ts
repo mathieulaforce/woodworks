@@ -1,4 +1,4 @@
-import type { Asset, Material, Part, Project } from "@woodworks/core";
+import type { Asset, Material, Part, Project, ProjectPhoto } from "@woodworks/core";
 
 /**
  * Translates between domain objects (camelCase, optional fields) and database
@@ -100,4 +100,13 @@ export const assetMapper = makeMapper<Asset>("assets", {
   condition: "condition",
   location: "location",
   notes: "notes",
+});
+
+export const photoMapper = makeMapper<ProjectPhoto>("project_photos", {
+  id: "id",
+  workspaceId: "workspace_id",
+  projectId: "project_id",
+  storagePath: "storage_path",
+  caption: "caption",
+  takenAt: "taken_at",
 });

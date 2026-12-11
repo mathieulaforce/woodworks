@@ -33,6 +33,16 @@ export interface Part {
   materialId?: Id;
 }
 
+/** A progress photo. The image itself lives in file storage at `storagePath`. */
+export interface ProjectPhoto {
+  id: Id;
+  workspaceId: Id;
+  projectId: Id;
+  storagePath: string;
+  caption?: string;
+  takenAt: string;
+}
+
 export type MaterialKind = "board" | "sheet" | "hardware" | "finish" | "other";
 
 /** Stock on hand: lumber, sheet goods, hardware, finishes. */

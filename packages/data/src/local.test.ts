@@ -63,3 +63,18 @@ describe("local store", () => {
     expect(await createLocalStore(storage).listWorkspaces()).toEqual([ws]);
   });
 });
+
+describe("local photos", () => {
+  it("stores the image as a data URL and cleans up with the project", async () => {
+    const { store, ws } = await setup();
+    const project = await store.projects.create({ workspaceId: ws.id, name: "Box", status: "building" });
+    const file = new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: "image/jpeg" });
+
+    const photo = await store.photos.upload({ workspaceId: ws.id, projectId: project.id, file, caption: "Glue-up" });
+    const [listed] = await store.photos.list(project.id);
+    expect(listed).toMatchObject({ id: photo.id, caption: "Glue-up", url: "data:image/jpeg;base64,/9j/" });
+
+    await store.projects.remove(project.id);
+    expect(await store.photos.list(project.id)).toEqual([]);
+  });
+});

@@ -1,4 +1,4 @@
-import type { Asset, Id, Material, Part, Project, Workspace } from "@woodworks/core";
+import type { Asset, Id, Material, Part, Project, ProjectPhoto, Workspace } from "@woodworks/core";
 
 /** Fields the store fills in itself. */
 export type NewRecord<T extends { id: Id }> = Omit<T, "id">;
@@ -11,6 +11,27 @@ export interface Collection<T extends { id: Id }> {
   create(input: NewRecord<T>): Promise<T>;
   update(id: Id, patch: RecordPatch<T>): Promise<T>;
   remove(id: Id): Promise<void>;
+}
+
+export type PhotoWithUrl = ProjectPhoto & {
+  /** Short-lived URL to show the image. */
+  url: string;
+};
+
+export interface NewPhoto {
+  workspaceId: Id;
+  projectId: Id;
+  /** Already resized/compressed by the app; JPEG, PNG or WebP. */
+  file: Blob;
+  caption?: string;
+}
+
+/** Progress photos: the image goes to file storage, the metadata to a table. */
+export interface PhotoStore {
+  /** Newest first. */
+  list(projectId: Id): Promise<PhotoWithUrl[]>;
+  upload(input: NewPhoto): Promise<ProjectPhoto>;
+  remove(photo: ProjectPhoto): Promise<void>;
 }
 
 /**
@@ -26,4 +47,5 @@ export interface WoodworksStore {
   parts: Collection<Part>;
   materials: Collection<Material>;
   assets: Collection<Asset>;
+  photos: PhotoStore;
 }
